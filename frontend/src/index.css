@@ -1,0 +1,47 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+
+  --color-ink: #23271b;
+  --color-muted: #5d6353;
+  --color-line: #dce0d3;
+  --color-canvas: #f3f5ef;
+
+  --color-accent-50: #eef3dd;
+  --color-accent-600: #566b1a;
+  --color-accent-700: #435413;
+  --color-critical: #a83232;
+  --color-care: #fbeadf;
+
+  /* Chart colours, checked for colour blindness in this order. */
+  --color-work: #7a8f2e;
+  --color-stress: #b3261e;
+  --color-sleep: #3b6fb6;
+  --color-energy: #a87900;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-canvas text-ink font-sans antialiased; }
+  h1, h2 { text-wrap: balance; letter-spacing: -0.01em; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-accent-600); outline-offset: 2px; }
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-muted/70
+      focus:border-accent-600 focus:outline-2 focus:outline-accent-50 sm:text-sm;
+  }
+  .input[aria-invalid='true'] { @apply border-critical; }
+  .panel { @apply rounded-2xl border border-line bg-white; }
+  .th { @apply px-3 py-2 text-left text-xs font-semibold text-muted; }
+  .td { @apply px-3 py-2 text-sm tabular-nums; }
+  .link { @apply font-semibold text-accent-600 underline-offset-2 hover:underline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

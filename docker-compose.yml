@@ -1,0 +1,48 @@
+name: calmcampus
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: calmcampus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: calmcampus
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calmcampus"]
+      interval: 3s
+      retries: 20
+
+  # Not reachable from outside: only the backend calls it.
+  ml-service:
+    build: ./ml-service
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/calmcampus
+      DATABASE_USER: calmcampus
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ML_URL: http://ml-service:8001
+      APP_ZONE: ${APP_ZONE:-Asia/Kolkata}
+    depends_on:
+      db:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8087}:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
